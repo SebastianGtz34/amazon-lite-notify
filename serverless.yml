@@ -1,0 +1,83 @@
+service: amazon-lite-notify
+
+frameworkVersion: '4'
+
+plugins:
+  - serverless-localstack
+
+custom:
+  localstack:
+    stages:
+      - local
+    host: http://localhost
+    edgePort: 4566
+  mainService: amazon-lite
+
+package:
+  patterns:
+    - '!.git/**'
+    - '!node_modules/.cache/**'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  stage: ${opt:stage, 'dev'}
+  region: us-east-1
+  environment:
+    NOTIFICATIONS_TABLE: ${self:service}-notifications-${self:provider.stage}
+    PRODUCTS_TABLE: ${self:custom.mainService}-products-${self:provider.stage}
+    USERS_TABLE: ${self:custom.mainService}-users-${self:provider.stage}
+    ORDERS_TABLE: ${self:custom.mainService}-orders-${self:provider.stage}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Scan
+            - dynamodb:GetItem
+          Resource:
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.NOTIFICATIONS_TABLE}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.PRODUCTS_TABLE}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.USERS_TABLE}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.ORDERS_TABLE}
+
+functions:
+
+  notifyPurchase:
+    handler: src/handler.notifyPurchase
+    events:
+      - http:
+          path: /notify/purchase
+          method: POST
+          cors: true
+
+  sendPromotion:
+    handler: src/handler.sendPromotion
+    events:
+      - http:
+          path: /notify/promotion
+          method: POST
+          cors: true
+
+  stockAlert:
+    handler: src/handler.stockAlert
+    events:
+      - http:
+          path: /notify/stock-alert
+          method: POST
+          cors: true
+
+resources:
+  Resources:
+    NotificationsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.NOTIFICATIONS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH

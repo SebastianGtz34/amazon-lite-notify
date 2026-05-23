@@ -1,0 +1,14 @@
+{
+  "name": "amazon-lite-notify",
+  "version": "1.0.0",
+  "description": "Microservicio de notificaciones para amazon-lite",
+  "main": "src/handler.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "serverless-localstack": "^1.4.0"
+  }
+}

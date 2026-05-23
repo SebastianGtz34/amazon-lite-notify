@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "amazon-lite-notify",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4566/restapis/2ft84d5u4w/local/_user_request_"
+    }
+  ],
+  "item": [
+    {
+      "name": "Notify Purchase",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/notify/purchase",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"user-001\",\n  \"orderId\": \"order-123\",\n  \"total\": 299.99\n}"
+        }
+      }
+    },
+    {
+      "name": "Send Promotion",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/notify/promotion",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Black Friday\",\n  \"discount\": 30,\n  \"targetUsers\": [\"user-001\", \"user-002\", \"user-003\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "Stock Alert",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/notify/stock-alert",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"prod-456\",\n  \"productName\": \"Laptop Dell XPS 15\"\n}"
+        }
+      }
+    }
+  ]
+}
